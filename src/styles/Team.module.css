@@ -40,7 +40,10 @@
   font-weight: 300;
 }
 .team_ctr{
-  margin: 0 auto;
+  /* Must stay viewport-wide: auto margins in the flex-column parent would
+     let it grow to the cards' width and leave GSAP nothing to scroll. */
+  width: 100%;
+  min-width: 0;
   overflow-x: scroll;
   scrollbar-width: none;
   -ms-overflow-style: none;
@@ -49,7 +52,8 @@
   display: none;
 }
 .team_ctr_scroller {
-  
+  width: max-content;
+  will-change: transform;
   display: flex;
   /* justify-content: center; */
   /* align-items: center; */
@@ -131,12 +135,25 @@
   align-items: center;
 }
 
-@media (max-width: 1080px) {
-  .team_ctr{
-    margin: 0;
+/* Desktop, laptop & tablet: GSAP drives the horizontal movement */
+@media (min-width: 551px) {
+  .team_ctr {
+    overflow: hidden;
   }
+  .card:first-child {
+    margin-left: 10rem;
+  }
+}
+
+@media (max-width: 1080px) {
   .team_ctr_scroller{
     gap: 20px;
+  }
+}
+
+@media (min-width: 551px) and (max-width: 1080px) {
+  .card:first-child {
+    margin-left: 3rem;
   }
 }
 @media (max-width: 550px) {

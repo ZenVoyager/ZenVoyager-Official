@@ -1,4 +1,6 @@
-import React from "react";
+import React, { useLayoutEffect, useRef } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import styles from "../styles/Team.module.css";
 
 import { instagram, facebook, linkedIn, twitter } from "../assets/icons";
@@ -13,9 +15,59 @@ import yash_pp from "../assets/yash_profile_photo.webp"
 
 import LiquidChrome from './LiquidChrome';
 
+gsap.registerPlugin(ScrollTrigger);
+
 function Team() {
+  const sectionRef = useRef(null);
+  const ctrRef = useRef(null);
+  const trackRef = useRef(null);
+
+  useLayoutEffect(() => {
+    const mm = gsap.matchMedia();
+
+    // Desktop, laptop & tablet: pin the section and scrub the cards
+    // horizontally as the user scrolls down. Mobile keeps native swipe.
+    mm.add("(min-width: 551px)", () => {
+      const ctr = ctrRef.current;
+      const track = trackRef.current;
+      const getDistance = () =>
+        Math.max(0, track.scrollWidth - ctr.clientWidth);
+
+      gsap.to(track, {
+        x: () => -getDistance(),
+        ease: "none",
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: "top top",
+          end: () => `+=${getDistance()}`,
+          pin: true,
+          scrub: 1,
+          anticipatePin: 1,
+          invalidateOnRefresh: true,
+        },
+      });
+    });
+
+    // Images/fonts above this section often finish loading after the
+    // trigger is measured (especially on client-side navigation, where
+    // window "load" never fires). Re-measure whenever page height changes
+    // so the pin starts exactly when the section reaches the top.
+    let refreshTimer;
+    const ro = new ResizeObserver(() => {
+      clearTimeout(refreshTimer);
+      refreshTimer = setTimeout(() => ScrollTrigger.refresh(), 150);
+    });
+    ro.observe(document.body);
+
+    return () => {
+      ro.disconnect();
+      clearTimeout(refreshTimer);
+      mm.revert();
+    };
+  }, []);
+
   return (
-    <section className={styles.team_section}>
+    <section className={styles.team_section} ref={sectionRef}>
       {/* <div style={{ width: '100%', height: '600px', position: 'relative' }}>
   <LiquidChrome
     baseColor={[0.1, 0.1, 0.1]}
@@ -34,8 +86,8 @@ function Team() {
           member brings unique expertise to the table.
         </p>
       </div>
-      <div className={styles.team_ctr}>
-        <div className={styles.team_ctr_scroller}>
+      <div className={styles.team_ctr} ref={ctrRef}>
+        <div className={styles.team_ctr_scroller} ref={trackRef}>
           <div className={styles.card}>
             <div className={styles.banner}>
               <img src={team_bg} alt="" className={styles.banner_img} />
@@ -124,6 +176,34 @@ function Team() {
             <div className={styles.banner}>
               <img src={team_bg} alt="" className={styles.banner_img} />
               <div className={styles.profile_pic}>
+                <img src={murtuza_pp} alt="" />
+              </div>
+            </div>
+            <h4 className={styles.name}>
+              <span className={`playfair italic`}>Md.</span> Murtuza
+            </h4>
+            <div className={styles.details}>
+              <span>Cloud Computing</span>
+              <span>Cyber Security</span>
+            </div>
+            <div className={styles.line}></div>
+            <ul className={styles.social_links}>
+              <li>
+                <a href="https://www.instagram.com/md_murtuza19/" target="_blank">{instagram}</a>
+              </li>
+              <li>
+                <a href="https://www.linkedin.com/in/murtuza19/" target="_blank">{linkedIn}</a>
+              </li>
+              <li>
+                <a href="mailto:murtuza@zenvoyager.in"><AtSign width={20} height={20}/></a>
+              </li>
+            </ul>
+          </div>
+
+          <div className={styles.card}>
+            <div className={styles.banner}>
+              <img src={team_bg} alt="" className={styles.banner_img} />
+              <div className={styles.profile_pic}>
                 <img src={naman_pp} alt="" />
               </div>
             </div>
@@ -147,6 +227,8 @@ function Team() {
               </li>
             </ul>
           </div>
+
+          
 
           
 
